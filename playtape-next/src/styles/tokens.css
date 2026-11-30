@@ -5,8 +5,9 @@
    rubber keys, an LCD counter, and track names written on tape with a marker.
 
    The colour rules, in order of importance:
-   1. The chassis is plain grey plastic, every panel of it. Colour lives on
-      keys, lights, labels and the tape itself, and only where it means something.
+   1. The chassis is plain grey plastic, every panel of it, a little worn. Colour
+      lives on keys, lights, labels and the tape itself, and only where it means
+      something. Keys are a different, stippled plastic.
    2. Tomato means recording (or "too loud") and nothing else.
    3. A track has one colour: its tape label, its clips, its strip cap.
    4. A control's pointer colour says what kind of control it is (--fn-*).
@@ -99,10 +100,16 @@
   --tape: oklch(0.9 0.05 92);         /* plain masking tape */
   --note: oklch(0.94 0.07 98);        /* a yellowed paper note */
 
-  /* The grain of moulded plastic: a fine speckle laid over the whole machine
-     (base.css). Dark specks on the light chassis, light ones on the dark. */
-  --grain-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 2.2 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --grain-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 2.2 -1'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  /* Two plastics. The chassis is hard moulded plastic that has been carried
+     around for years: faint blotches of wear, a trace of grain, a few hairline
+     scratches. It goes on chassis backgrounds only (.chassis-tex users below
+     set it as a background image), never over keys, labels or the tape.
+     Keys are a softer, stippled plastic, like the rubbery keys of the real
+     machine: a fine dot texture that also sits on coloured keys. */
+  --chassis-tex-day: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022 0.04' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.7 -0.78'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1.5 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.075'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.11'/%3E%3Cg fill='none' stroke='%23000' stroke-linecap='round' opacity='0.1'%3E%3Cpath stroke-width='0.7' d='M38 61l74 19M251 142l96 -31M92 318l41 12M300 352l58 9'/%3E%3Cpath stroke-width='0.5' d='M176 40l22 51M61 205l88 -14M330 228l-37 44M210 270l9 62'/%3E%3C/g%3E%3C/svg%3E");
+  --chassis-tex-night: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.022 0.04' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.7 -0.78'/%3E%3C/filter%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.15' numOctaves='1' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 1.5 -0.66'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23m)' opacity='0.075'/%3E%3Crect width='100%25' height='100%25' filter='url(%23g)' opacity='0.11'/%3E%3Cg fill='none' stroke='%23fff' stroke-linecap='round' opacity='0.1'%3E%3Cpath stroke-width='0.7' d='M38 61l74 19M251 142l96 -31M92 318l41 12M300 352l58 9'/%3E%3Cpath stroke-width='0.5' d='M176 40l22 51M61 205l88 -14M330 228l-37 44M210 270l9 62'/%3E%3C/g%3E%3C/svg%3E");
+  --key-tex: radial-gradient(circle at 1px 1px, oklch(0 0 0 / 0.13) 0.55px, transparent 1.05px);
+  --key-tex-size: 3px 3px;
 
   /* ---- Day (default): light grey plastic. The greys carry almost no hue, so
      nothing on the chassis competes with a key, a light or a label. ---- */
@@ -119,8 +126,7 @@
   --groove-d: oklch(0.21 0.02 270 / 0.3);
   --groove-l: oklch(1 0 0 / 0.55);
   --rec-wash: oklch(0.66 0.22 28 / 0.1);
-  --grain: var(--grain-dark);
-  --grain-a: 0.16;
+  --chassis-tex: var(--chassis-tex-day);
   color-scheme: light;
 }
 
@@ -139,8 +145,8 @@
     --groove-l: oklch(1 0 0 / 0.09);
     --rec-wash: oklch(0.66 0.22 28 / 0.16);
     --tomato-text: oklch(0.76 0.17 28);
-    --grain: var(--grain-light);
-    --grain-a: 0.12;
+    --chassis-tex: var(--chassis-tex-night);
+    --key-tex: radial-gradient(circle at 1px 1px, oklch(0 0 0 / 0.22) 0.55px, transparent 1.05px);
     color-scheme: dark;
   }
 }
@@ -160,7 +166,7 @@
   --groove-l: oklch(1 0 0 / 0.09);
   --rec-wash: oklch(0.66 0.22 28 / 0.16);
   --tomato-text: oklch(0.76 0.17 28);
-  --grain: var(--grain-light);
-  --grain-a: 0.12;
+  --chassis-tex: var(--chassis-tex-night);
+  --key-tex: radial-gradient(circle at 1px 1px, oklch(0 0 0 / 0.22) 0.55px, transparent 1.05px);
   color-scheme: dark;
 }

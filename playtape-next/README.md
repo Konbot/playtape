@@ -56,10 +56,10 @@ them with Share → Project and Import.
 - **Capture view**: live waveform while recording, visible count-in, input meter, click with tap tempo, mute/solo, **+ Track**, record onto a chosen track, undo/redo for everything, autosave after every change.
 - **Monitor**: a key in the dock that plays the input back while you play, for plugged-in instruments. It joins the output after the limiter's lookahead delay (still under the ceiling) and opens the input with a short capture buffer where the browser allows it; Settings shows the remaining delay and has a monitor level.
 - **Clip editing**: drag to move (also between tracks), drag the edges to trim, split at the playhead, duplicate, delete, with snapping to clip edges, the playhead, the loop, and the grid when the click is on (hold Alt to move freely). On touch: tap a clip to select it, then drag it or its handles; pinch to zoom.
-- **Loop and punch-in**: a loop bar on the ruler (drag its ends or the bar). With the loop on, Record rolls in early and keeps only the loop region.
+- **Loop and punch-in**: pressing Record part-way through a song plays it from two bars earlier, counts the last bar on screen, and keeps only what you play from that point on. A loop bar on the ruler (drag its ends or the bar): with the loop on, Record rolls in the same way and keeps only the loop region.
 - **Takes**: recording over a clip keeps the earlier pass inside it; switch with the Take arrows.
 - **Keys**: five sounds (four synths and the gliding Stylo), played on screen, on the computer keyboard or over MIDI, recorded with the main Record key; the sound of a recorded clip can be changed afterwards.
-- **Drums**: a 16-step pattern that plays along while its panel is open and is added to the song as a track.
+- **Drums**: a 16-step pattern that plays along while its panel is open and is added to the song as a track. Or switch the panel to **Pads** and play five drum pads live over the song: Record keeps the take with every hit moved onto the nearest 1/16 note.
 - **Catch that!** (off by default): keeps the last minute of mic input in memory so you can keep what you just played.
 - **Mix view**: channel strips on desktop, expandable rows on a phone. Per track: level, mute, solo, three-band EQ, Tighten (compressor), Reverb, Pan, Trim lows, Shift timing. Master level and reverb room. A song overview strip to jump around.
 - **Pedals**: Drive, Cabinet, Echo and Tremolo per track, docked above the transport so playback keeps running while you turn knobs. Never printed into the recording.
@@ -112,7 +112,7 @@ In development, `window.__pt` exposes the app state and engine for inspection in
 
 ## The look
 
-The design takes its cues from a 1990s cassette portastudio without imitating one: a plain grey plastic chassis (light by day, dark at night) with a faint moulded grain, black knobs with coloured pointers, olive tape keys in a dark well, an LCD counter, LED meters, and track names written in marker on coloured tape. All of it comes from `src/styles/tokens.css`, which also states the colour rules:
+The design takes its cues from a 1990s cassette portastudio without imitating one: a plain grey plastic chassis (light by day, dark at night) with faint wear and hairline scratches on the chassis only, keys in a different, stippled plastic, black knobs with coloured pointers, olive tape keys in a dark well, an LCD counter, LED meters, and track names written in marker on coloured tape. All of it comes from `src/styles/tokens.css`, which also states the colour rules:
 
 1. The chassis is plain grey plastic, every panel of it; colour lives on keys, lights, labels and the tape itself, and only where it means something.
 2. Tomato means recording (or "too loud") and nothing else.

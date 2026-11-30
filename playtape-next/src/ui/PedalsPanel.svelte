@@ -71,6 +71,7 @@
     flex: none;
     padding: var(--s-2) var(--s-3) var(--s-3);
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-top: var(--line-w) solid var(--line);
   }
   .top {

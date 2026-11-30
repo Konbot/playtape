@@ -93,6 +93,15 @@ export function delayTimeSec(sync: string, bpm: number): number {
     Capture starts before the downbeat (count-in, scheduling lead) and arrives
     late by the round-trip latency; both are trimmed off rather than shifted,
     so the pre-roll stays reachable by dragging the clip's left edge. */
+/** How many bars of the song play before a take that starts part-way through it. */
+export const ROLL_IN_BARS = 2;
+
+/** Where playback starts for a take that begins at `at` seconds: ROLL_IN_BARS earlier,
+    or the start of the song when there is less than that before it. */
+export function rollInStart(at: number, bpm: number, bars = ROLL_IN_BARS): number {
+  return Math.max(0, at - bars * 4 * (60 / bpm));
+}
+
 export function placeTake(o: {
   startFrame: number;
   sampleRate: number;

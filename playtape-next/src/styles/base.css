@@ -26,7 +26,7 @@ body {
 }
 
 body {
-  background: var(--bg);
+  background: var(--bg) var(--chassis-tex);
   color: var(--text);
   font-family: var(--font-ui);
   font-size: var(--t-16);
@@ -42,18 +42,6 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* The plastic's grain, over everything and under nothing: it never takes a
-   click, never moves, and is too faint to change how any text reads. */
-body::after {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: 1000;
-  pointer-events: none;
-  background-image: var(--grain);
-  background-size: 180px 180px;
-  opacity: var(--grain-a);
-}
 
 button,
 input,

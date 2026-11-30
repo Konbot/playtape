@@ -87,6 +87,10 @@ The big round key in the dock at the bottom is Record. Press it (or `R`, or
   as you play.
 - With the click on, a 4-3-2-1 count-in is shown before recording starts. The
   tempo box has tap tempo.
+- Starting a take part-way through the song: put the playhead where you want
+  to come in and press Record. The song plays from two bars earlier, the last
+  bar is counted 1-2-3-4 on screen and in clicks, and only what you play from
+  your point on is kept. From the very start of the song you get the plain count-in.
 - To record onto an existing track, press the small record key in that
   track's header first ("Record onto this track"). Press it again to go back
   to a new track per take. **+ Track** under the last lane adds an empty one.
@@ -152,6 +156,15 @@ pop-up, so play, record and the shortcuts keep working.
   sound of a recorded clip can be changed afterwards.
 - **Drums**: a 16-step grid for kick, snare, closed hat, open hat and clap
   that plays along while the panel is open. **Add to song** turns it into a track.
+
+### Playing the drums live (Pads)
+
+At the top of the Drums panel, switch from **Steps** to **Pads**. Five big pads
+appear: Kick, Snare, Hat, Open and Clap. Tap them any time to play along with
+the song. Press Record and what you play is kept as a new Drums track; every
+hit is moved onto the nearest 1/16 note, so a slightly early or late tap still
+lands in time. Starting part-way through the song rolls in two bars first, like
+any other take. While the pads are up, the step pattern stays silent.
 
 ## Catch that!
 

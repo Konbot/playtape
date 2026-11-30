@@ -2,8 +2,8 @@
    goes through `mutate` so it is undoable, heard immediately and saved
    without the user ever being asked. */
 
-import { placeTake } from './audio/dsp';
-import { hit, patternActive, renderPattern, stepDur } from './audio/drums';
+import { placeTake, rollInStart } from './audio/dsp';
+import { hit, patternActive, quantizeHits, renderHits, renderPattern, stepDur, type DrumHit } from './audio/drums';
 import { engine } from './audio/engine';
 import { initMidi } from './audio/midi';
 import { recorder, type MicState } from './audio/recorder';
@@ -45,6 +45,8 @@ export const app = $state({
   /** What the Record key records. */
   source: 'mic' as Source,
   keysPreset: ls('playtape_keys_preset', 'felt'),
+  /** Drums: build a beat on the step grid, or play the pads live. */
+  drumMode: (ls('playtape_drum_mode', 'steps') === 'pads' ? 'pads' : 'steps') as 'steps' | 'pads',
   /** Lowest note of the on-screen keyboard (MIDI number). */
   keysBase: 48,
   /** Pitches sounding right now, to light the keys. */
@@ -95,7 +97,9 @@ let bufCounter = 0;
 let saveTimer: ReturnType<typeof setTimeout> | undefined;
 let wakeLock: WakeLockSentinel | null = null;
 let starting = false;
-let recKind: 'mic' | 'keys' | null = null;
+let recKind: 'mic' | 'keys' | 'drums' | null = null;
+/** Pad hits of the take in progress: seconds since the downbeat, as heard. */
+let drumCapture: { voice: DrumVoice; t: number }[] | null = null;
 let punchTimer: ReturnType<typeof setInterval> | undefined;
 /** True when a punch-in armed a track by itself; it is disarmed again afterwards. */
 let autoTarget = false;
@@ -609,7 +613,20 @@ export function shiftOctave(dir: 1 | -1): void {
 }
 
 export function padHit(voice: DrumVoice): void {
+  const ctx = engine.ctx;
+  if (ctx && ctx.state === 'running') {
+    // the usual case: no promise in the way, the pad sounds on this very tap
+    hit(ctx, engine.drumBus, voice, ctx.currentTime);
+    if (drumCapture && app.recording) drumCapture.push({ voice, t: heardSinceDownbeat(ctx.currentTime) });
+    return;
+  }
   void engine.ensure().then(() => { void engine.resume(); hit(engine.ctx!, engine.drumBus, voice, engine.ctx!.currentTime); });
+}
+
+export function setDrumMode(mode: 'steps' | 'pads'): void {
+  if (app.recording) return;
+  app.drumMode = mode;
+  lsSet('playtape_drum_mode', mode);
 }
 
 export function setSource(s: Source): void {
@@ -630,7 +647,8 @@ export function setSource(s: Source): void {
   }
 }
 
-transport.liveDrums = () => (app.source === 'drums' && app.song?.drums && patternActive(app.song.drums.pattern) ? app.song.drums.pattern : null);
+// The step pattern plays along while its grid is showing; with the pads up, you are the drummer.
+transport.liveDrums = () => (app.source === 'drums' && app.drumMode === 'steps' && app.song?.drums && patternActive(app.song.drums.pattern) ? app.song.drums.pattern : null);
 
 export function toggleStep(voice: DrumVoice, step: number): void {
   if (!app.song) return;
@@ -735,21 +753,30 @@ export function micError(e: unknown): string {
   return `Could not start the microphone: ${(e as Error)?.message ?? e}`;
 }
 
-/** With a loop on, Record redoes just the loop: roll in up to a bar early, keep only the region. */
+/** A take that starts part-way through the song is a punch-in: the song plays from two
+    bars earlier so you hear where you are, and only what comes after the punch point is
+    kept. With a loop on, the loop is the part that is redone. From the very start of the
+    song there is nothing to roll in over, so it gets the plain count-in instead. */
 function armPunch(song: Song): { a: number; b: number } | null {
-  if (!(song.loop.on && loopValid(song))) return null;
-  const pre = Math.min(song.loop.a, (60 / song.bpm) * 4);
-  transport.head = Math.max(0, song.loop.a - pre);
+  if (!(song.loop.on && loopValid(song))) {
+    const at = transport.head;
+    if (at < 60 / song.bpm) return null;
+    transport.head = rollInStart(at, song.bpm);
+    return { a: at, b: Infinity };
+  }
+  transport.head = rollInStart(song.loop.a, song.bpm);
   // Redoing a selected clip's part should land on that clip's track.
   if (app.target == null && app.selected) { app.target = app.selected.trackId; autoTarget = true; }
   return { a: song.loop.a, b: song.loop.b };
 }
 
-function beginRecordingRun(song: Song, kind: 'mic' | 'keys'): void {
+function beginRecordingRun(song: Song, kind: 'mic' | 'keys' | 'drums'): void {
   const punch = armPunch(song);
   app.punch = punch;
   const rollIn = punch ? punch.a - transport.head : 0;
-  transport.play({ countIn: app.click && rollIn < 60 / song.bpm, holdOpen: true });
+  const plain = rollIn < 60 / song.bpm;
+  transport.play({ countIn: app.click && plain, holdOpen: true });
+  if (punch && !plain) transport.countTo(punch.a);
   recKind = kind;
   app.recording = true;
   app.playing = true;
@@ -765,10 +792,18 @@ function beginRecordingRun(song: Song, kind: 'mic' | 'keys'): void {
 export async function startRecording(): Promise<void> {
   const song = app.song;
   if (!song || app.recording || starting) return;
-  if (app.source === 'drums') { await addDrumsToSong(); return; }
+  if (app.source === 'drums' && app.drumMode === 'steps') { await addDrumsToSong(); return; }
   starting = true;
   try {
     await engine.ensure();
+    if (app.source === 'drums') {
+      await engine.resume();
+      if (transport.playing) transport.stop();
+      engine.sync(song);
+      drumCapture = [];
+      beginRecordingRun(song, 'drums');
+      return;
+    }
     if (app.source === 'keys') {
       await engine.resume();
       if (transport.playing) transport.stop();
@@ -836,7 +871,32 @@ export async function stopRecording(): Promise<void> {
   app.punch = null;
   const landOn = app.target;
   if (autoTarget) { autoTarget = false; app.target = null; }
-  transport.head = startHead; // back to where the take began: Play is now "listen back"
+  // Back to where the take began, so Play is "listen back" and Record redoes it from the same spot.
+  transport.head = punch && punch.b === Infinity ? punch.a : startHead;
+
+  if (kind === 'drums') {
+    const cap = drumCapture;
+    drumCapture = null;
+    if (!cap) return;
+    // Every hit lands on the nearest 1/16 of the song's grid.
+    let hits: DrumHit[] = quantizeHits(cap.map((h) => ({ voice: h.voice, pos: startHead + h.t })), song.bpm);
+    if (punch) hits = hits.filter((h) => h.pos >= punch.a - 0.001 && h.pos < punch.b);
+    if (!hits.length) { toast('No pads were hit.'); return; }
+    const first = hits[0].pos;
+    const audio = await renderHits(hits.map((h) => ({ voice: h.voice, pos: h.pos - first })), song.drums?.vol ?? 0.9, engine.ctx!.sampleRate);
+    const bufId = `b${++bufCounter}`;
+    const buf = engine.addBuffer(bufId, audio);
+    app.peaksVersion++;
+    let stored = true;
+    try { await db.putAudio(song.id, bufId, audio); } catch (e) { stored = false; toast(`The take is here but could not be stored: ${(e as Error).message}`, { kind: 'error' }); }
+    const res = { note: null as string | null };
+    mutate('Record drums', (s) => {
+      res.note = landClip(s, { id: nextClipId(s), bufId, offset: first, trimStart: 0, trimEnd: buf.duration }, `Drums ${countNamed(s, 'Drums')}`, landOn);
+    });
+    if (stored) await saveNow();
+    if (res.note) toast(res.note);
+    return;
+  }
 
   if (kind === 'keys') {
     const cap = capture;

@@ -191,6 +191,7 @@
     gap: var(--s-3);
     padding: var(--s-3) var(--s-4);
     background: var(--bg-sunk);
+    background-image: var(--chassis-tex);
   }
   .empty {
     margin: var(--s-7) auto;
@@ -275,6 +276,7 @@
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-sm);
     background: var(--bg);
+    background-image: var(--chassis-tex);
     font-size: var(--t-12);
     font-weight: var(--w-bold);
     white-space: nowrap;
@@ -344,6 +346,7 @@
     gap: var(--s-3);
     padding: var(--s-3);
     background: var(--surface);
+    background-image: var(--chassis-tex);
     border: var(--line-w) solid var(--line);
     border-top: 8px solid var(--c, var(--text));
     box-shadow: var(--lift) var(--lift) 0 var(--shadow);
@@ -440,6 +443,7 @@
   .card {
     padding: var(--s-2) var(--s-3) var(--s-3);
     background: var(--surface);
+    background-image: var(--chassis-tex);
     border: var(--line-w) solid var(--line);
     border-left: 8px solid var(--c, var(--text));
     border-radius: var(--r-md);

@@ -60,6 +60,7 @@
     display: flex;
     flex-direction: column;
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-lg);
     box-shadow: 6px 6px 0 var(--shadow);

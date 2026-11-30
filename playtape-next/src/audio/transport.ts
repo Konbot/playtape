@@ -41,6 +41,8 @@ class Transport {
   playStartHead = 0;
   /** While counting in: ctx times of the count-in beats. */
   countInBeats: number[] = [];
+  /** ctx time the count leads up to: the downbeat, or the punch-in point of a roll-in. */
+  countEnd = 0;
   /** Keep rolling past the end of the song (recording). */
   holdOpen = false;
   /** Do not stop at the end of the song (drum machine playing on its own). */
@@ -72,6 +74,18 @@ class Transport {
     return this.playing && !!engine.ctx && engine.ctx.currentTime < this.playStartCtx;
   }
 
+  /** Count the last bar before a song position that this run is rolling in to
+      (a punch-in). The song is already playing, so the count is shown, and only
+      clicked when the metronome is not already ticking along. */
+  countTo(headPos: number): void {
+    if (!this.playing || !this.song) return;
+    const beat = 60 / this.song.bpm;
+    const at = this.playStartCtx + (headPos - this.playStartHead);
+    this.countInBeats = [0, 1, 2, 3].map((i) => at - (4 - i) * beat).filter((t) => t >= this.playStartCtx - 0.001);
+    this.countEnd = at;
+    if (!this.metronome) this.countInBeats.forEach((t, i) => this.click(t, i === 0));
+  }
+
   seek(pos: number): void {
     const p = Math.max(0, pos);
     if (this.playing) { this.haltSources(); this.head = p; this.begin(false); } else this.head = p;
@@ -96,6 +110,7 @@ class Transport {
     this.playStartHead = this.head;
     this.countInBeats = countIn ? [0, 1, 2, 3].map((i) => start - (4 - i) * beat) : [];
     this.countInBeats.forEach((t, i) => this.click(t, i === 0));
+    this.countEnd = start;
     const looping = song.loop.on && loopValid(song) && this.head < song.loop.b - 0.01 && !this.holdOpen;
     const seg: Segment = { ctxStart: start, headStart: this.head, ctxEnd: looping ? start + (song.loop.b - this.head) : Infinity };
     this.segments = [seg];
@@ -208,6 +223,7 @@ class Transport {
     this.head = pos;
     this.segments = [];
     this.countInBeats = [];
+    this.countEnd = 0;
     this.holdOpen = false;
     this.openEnded = false;
     this.clock?.stop();

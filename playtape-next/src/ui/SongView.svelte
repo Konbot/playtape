@@ -28,9 +28,12 @@
   $effect(() =>
     onFrame(() => {
       let n = 0;
-      if (transport.countingIn) {
-        const now = engine.now;
-        for (const t of transport.countInBeats) if (now >= t) n++;
+      // before the downbeat, or during the last bar of a roll-in to a punch point
+      const now = engine.now;
+      if (transport.playing && now < transport.countEnd) {
+        const beats = transport.countInBeats;
+        for (const t of beats) if (now >= t) n++;
+        if (n) n += 4 - beats.length; // a roll-in shorter than a bar still ends on 4
       }
       if (n !== count) count = n;
     }),
@@ -145,6 +148,7 @@
     gap: var(--s-3);
     padding: calc(var(--s-2) + env(safe-area-inset-top)) var(--s-3) var(--s-2);
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-bottom: var(--line-w) solid var(--line);
   }
   .title-wrap {
@@ -275,6 +279,7 @@
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-sm);
     background: var(--bg);
+    background-image: var(--chassis-tex);
   }
   .takes :global(.key) {
     --h: 32px;

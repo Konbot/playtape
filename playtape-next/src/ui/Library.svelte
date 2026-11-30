@@ -158,6 +158,7 @@
   }
   .stage {
     background: var(--bg-sunk);
+    background-image: var(--chassis-tex);
     border-bottom: var(--line-w) solid var(--line);
     box-shadow: 0 1px 0 var(--groove-l);
     padding: calc(var(--s-4) + env(safe-area-inset-top)) var(--s-4) var(--s-6);
@@ -185,7 +186,8 @@
     width: min(560px, 100%);
     padding: var(--s-4) var(--s-5) var(--s-4) var(--s-4);
     text-align: left;
-    background: var(--tomato);
+    background: var(--tomato) var(--key-tex);
+    background-size: var(--key-tex-size);
     color: var(--on-tomato);
     border: 3px solid var(--line);
     border-radius: var(--r-lg);

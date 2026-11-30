@@ -102,6 +102,7 @@
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-sm);
     background: var(--bg-sunk);
+    background-image: var(--chassis-tex);
     overflow: hidden;
   }
   .mid {

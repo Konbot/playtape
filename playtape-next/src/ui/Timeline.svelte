@@ -351,6 +351,7 @@
     min-height: 0;
     overflow: auto;
     background: var(--bg-sunk);
+    background-image: var(--chassis-tex);
     overscroll-behavior: contain;
   }
   .tl.rec {
@@ -366,6 +367,7 @@
     z-index: 6;
     display: flex;
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-bottom: var(--line-w) solid var(--line);
   }
   .corner {
@@ -379,6 +381,7 @@
     gap: 2px;
     padding: 0 var(--s-1);
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-right: var(--line-w) solid var(--line);
   }
   .corner :global(.key) {
@@ -467,6 +470,7 @@
     flex-direction: column;
     justify-content: space-between;
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-right: var(--line-w) solid var(--line);
   }
   /* the "+ Track" row: always the last one, never coloured like a track */

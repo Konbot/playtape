@@ -32,11 +32,14 @@
     { id: 'keys', icon: 'piano', label: 'Keys' },
     { id: 'drums', icon: 'drum', label: 'Drums' },
   ];
+  /** With the step grid up, the big key adds the pattern instead of recording. */
+  const adds = $derived(app.source === 'drums' && app.drumMode === 'steps' && !app.recording);
+  const what = $derived(app.source === 'keys' ? 'Keys ' : app.source === 'drums' ? 'the drum pads ' : '');
   const recLabel = $derived(
     app.recording ? 'Stop recording (R)'
-    : app.source === 'drums' ? 'Add the drum pattern to the song (R)'
-    : loopOn ? `Record ${app.source === 'keys' ? 'Keys' : ''} into the loop (R)`
-    : `Record ${app.source === 'keys' ? 'Keys ' : ''}(R)`,
+    : adds ? 'Add the drum pattern to the song (R)'
+    : loopOn ? `Record ${what}into the loop (R)`
+    : `Record ${what}(R)`,
   );
 
   $effect(() =>
@@ -147,9 +150,9 @@
         </button>
       </div>
       <div class="kcol">
-        <span class="silk cap" aria-hidden="true"><i class="led" class:lit={app.recording} style:--led="var(--tomato)"></i>{app.source === 'drums' && !app.recording ? 'Add' : 'Record'}</span>
-        <button class="tkey rec-key" class:on={app.recording} class:add={app.source === 'drums' && !app.recording} aria-label={recLabel} title={recLabel} aria-pressed={app.recording} onclick={toggleRecord}>
-          {#if app.source === 'drums' && !app.recording}<Icon name="plus" size={30} />{:else}<span class="glyph"></span>{/if}
+        <span class="silk cap" aria-hidden="true"><i class="led" class:lit={app.recording} style:--led="var(--tomato)"></i>{adds ? 'Add' : 'Record'}</span>
+        <button class="tkey rec-key" class:on={app.recording} class:add={adds} aria-label={recLabel} title={recLabel} aria-pressed={app.recording} onclick={toggleRecord}>
+          {#if adds}<Icon name="plus" size={30} />{:else}<span class="glyph"></span>{/if}
         </button>
       </div>
     </div>
@@ -190,6 +193,7 @@
     gap: var(--s-3) var(--s-6);
     padding: var(--s-3) var(--s-4) calc(var(--s-3) + env(safe-area-inset-bottom));
     background: var(--bg);
+    background-image: var(--chassis-tex);
     border-top: var(--line-w) solid var(--line);
     box-shadow: inset 0 1px 0 var(--groove-l);
   }
@@ -281,6 +285,7 @@
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-sm);
     background: var(--bg);
+    background-image: var(--chassis-tex);
   }
   .seg {
     display: flex;
@@ -395,7 +400,8 @@
     flex: none;
     border: var(--line-w) solid var(--line);
     border-radius: 9px;
-    background: var(--olive);
+    background: var(--olive) var(--key-tex);
+    background-size: var(--key-tex-size);
     color: var(--on-olive);
     /* the front face of the key */
     box-shadow: inset 0 -6px 0 oklch(0 0 0 / 0.22);
@@ -409,7 +415,7 @@
   }
   @media (hover: hover) {
     .tkey:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--olive), white 14%);
+      background-color: color-mix(in oklab, var(--olive), white 14%);
     }
   }
   .tkey:active:not(:disabled) {
@@ -423,12 +429,12 @@
   }
   .tkey.rec-key {
     width: 92px;
-    background: var(--tomato);
+    background-color: var(--tomato);
     color: var(--on-tomato);
   }
   /* Adding drums is not recording, so the key is not tomato. */
   .rec-key.add {
-    background: var(--blue);
+    background-color: var(--blue);
     color: var(--on-blue);
   }
   .tkey.rec-key :global(svg) {
@@ -457,7 +463,7 @@
   }
   @media (hover: hover) {
     .tkey.rec-key:hover:not(:disabled) {
-      background: color-mix(in oklab, var(--tomato), white 12%);
+      background-color: color-mix(in oklab, var(--tomato), white 12%);
     }
   }
   @keyframes ring {

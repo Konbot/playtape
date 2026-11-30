@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { History } from '../src/model/history';
 import { fitClipsToBuffers, legacyBufferList, songFromLegacy, songToLegacy, type LegacyProject } from '../src/model/legacy';
 import { autoName, makeTrack, newSong, pickTrackColor, songDuration } from '../src/model/types';
-import { placeTake, makeIR, makeCabIR, driveCurve } from '../src/audio/dsp';
+import { placeTake, rollInStart, makeIR, makeCabIR, driveCurve } from '../src/audio/dsp';
 
 describe('song model', () => {
   it('names a new song without asking', () => {
@@ -164,5 +164,42 @@ describe('TAPE project compatibility', () => {
     const song = songFromLegacy(legacy, { id: 's1', fallbackName: 'x', now: 5 });
     fitClipsToBuffers(song, new Map([['b1', 3]]));
     expect(song.tracks[1].clips).toHaveLength(0);
+  });
+});
+
+describe('roll-in before a punch-in', () => {
+  it('starts two bars before the punch point', () => {
+    expect(rollInStart(8.4, 100)).toBeCloseTo(3.6, 9); // a bar at 100 bpm is 2.4 s
+    expect(rollInStart(30, 120)).toBeCloseTo(26, 9);
+  });
+  it('starts at the top of the song when there are fewer than two bars before it', () => {
+    expect(rollInStart(3, 100)).toBe(0);
+  });
+  it('keeps only what was played from the punch point on', () => {
+    // playback began at 3.6 s; capture started with it; the punch point is 8.4 s
+    const r = placeTake({ startFrame: 10 * 48000, sampleRate: 48000, playStartCtx: 10, playStartHead: 3.6, offsetSec: 0, duration: 8, punch: { a: 8.4, b: Infinity } });
+    expect(r.offset).toBeCloseTo(8.4, 6);
+    expect(r.trimStart).toBeCloseTo(4.8, 6);
+    expect(r.trimEnd).toBe(8);
+  });
+});
+
+import { quantizeHits } from '../src/audio/drums';
+
+describe('live drum pads', () => {
+  it('moves every hit onto the nearest 1/16 note', () => {
+    // 100 bpm: a 1/16 is 0.15 s
+    const q = quantizeHits([{ voice: 'kick', pos: 1.24 }, { voice: 'hatC', pos: 1.46 }, { voice: 'snare', pos: 1.86 }], 100);
+    expect(q.map((h) => +h.pos.toFixed(6))).toEqual([1.2, 1.5, 1.8]);
+  });
+  it('keeps one hit when the same drum lands twice on a step, and both when the drums differ', () => {
+    const q = quantizeHits([{ voice: 'kick', pos: 2.35 }, { voice: 'kick', pos: 2.38 }, { voice: 'clap', pos: 2.41 }], 100);
+    expect(q.map((h) => h.voice).sort()).toEqual(['clap', 'kick']);
+    expect(q.every((h) => Math.abs(h.pos - 2.4) < 1e-9)).toBe(true);
+  });
+  it('never places a hit before the start of the song, and returns them in order', () => {
+    const q = quantizeHits([{ voice: 'snare', pos: 0.62 }, { voice: 'kick', pos: -0.04 }], 100);
+    expect(q[0]).toEqual({ voice: 'kick', pos: 0 });
+    expect(q[1].pos).toBeCloseTo(0.6, 9);
   });
 });

@@ -50,7 +50,8 @@
     padding: 0 var(--s-4);
     border: var(--line-w) solid var(--line);
     border-radius: var(--r-md);
-    background: var(--fill);
+    background: var(--fill) var(--key-tex);
+    background-size: var(--key-tex-size);
     color: var(--ink);
     font-weight: var(--w-bold);
     font-size: var(--t-16);
@@ -100,6 +101,7 @@
   }
   .key.plain {
     --fill: transparent;
+    background-image: none;
     border-color: transparent;
     box-shadow: none;
   }

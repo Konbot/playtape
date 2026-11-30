@@ -82,6 +82,37 @@ export function basicBeat(): DrumPattern {
 
 export const stepDur = (bpm: number) => 60 / bpm / 4;
 
+/** A pad hit: which drum, and where in the song (seconds). */
+export interface DrumHit { voice: DrumVoice; pos: number }
+
+/** Snap played hits to the nearest 1/16 note of the song's grid. Two hits of the
+    same drum that land on the same step become one. Sorted by position. */
+export function quantizeHits(hits: DrumHit[], bpm: number): DrumHit[] {
+  const sd = stepDur(bpm);
+  const seen = new Set<string>();
+  const out: DrumHit[] = [];
+  for (const h of hits) {
+    const step = Math.max(0, Math.round(h.pos / sd));
+    const key = h.voice + ':' + step;
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ voice: h.voice, pos: step * sd });
+  }
+  return out.sort((a, b) => a.pos - b.pos);
+}
+
+/** Render hits (positions in seconds from the start of the audio) to mono audio. */
+export async function renderHits(hits: DrumHit[], vol: number, sampleRate: number): Promise<AudioData> {
+  const dur = hits.reduce((m, h) => Math.max(m, h.pos), 0) + 0.45;
+  const off = new OfflineAudioContext(1, Math.ceil(dur * sampleRate), sampleRate);
+  const g = off.createGain();
+  g.gain.value = vol * DRUM_TRIM;
+  g.connect(off.destination);
+  hits.forEach((h, i) => hit(off, g, h.voice, h.pos, i));
+  const out = await off.startRendering();
+  return { sampleRate, channels: [out.getChannelData(0)] };
+}
+
 /** Render `bars` bars of the pattern to mono audio. */
 export async function renderPattern(pattern: DrumPattern, bpm: number, bars: number, vol: number, sampleRate: number): Promise<AudioData> {
   const sd = stepDur(bpm);
