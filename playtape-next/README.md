@@ -112,7 +112,7 @@ In development, `window.__pt` exposes the app state and engine for inspection in
 
 ## The look
 
-The design takes its cues from a 1990s cassette portastudio without imitating one: a plain grey plastic chassis (light by day, dark at night) with faint wear and hairline scratches on the chassis only, keys in a different, stippled plastic, black knobs with coloured pointers, olive tape keys in a dark well, an LCD counter, LED meters, and track names written in marker on coloured tape. All of it comes from `src/styles/tokens.css`, which also states the colour rules:
+The design takes its cues from a 1990s cassette portastudio without imitating one: a plain grey plastic chassis (light by day, dark at night) with a barely visible grain on the chassis only, keys with an equally faint stipple, black knobs with coloured pointers, olive tape keys in a dark well, an LCD counter, LED meters, and track names written in marker on coloured tape. All of it comes from `src/styles/tokens.css`, which also states the colour rules:
 
 1. The chassis is plain grey plastic, every panel of it; colour lives on keys, lights, labels and the tape itself, and only where it means something.
 2. Tomato means recording (or "too loud") and nothing else.
