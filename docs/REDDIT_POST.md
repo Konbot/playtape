@@ -4,10 +4,10 @@ Copy the block below into the Reddit post editor (Markdown mode). Notes
 for you, not for the post itself, are in blockquotes like this one.
 
 > **Before posting:**
-> 1. Add 2–4 real screenshots. Best shots: the Shelf, Stage 1 (Play) with
->    a couple of tracks recorded, the Studio mixer, and the Keys drawer.
->    `Win+Shift+S` while the app is open is all you need.
-> 2. Swap in your actual GitHub URL everywhere you see `<REPO_URL>`.
+> 1. Attach `docs/media/playtape-demo.gif`. It shows PLAYTAPE Next, the
+>    rebuild, at https://konbot.github.io/playtape/next/. The text below is about the
+>    kids' edition, so say which one the GIF shows.
+> 2. The GitHub and live links are filled in.
 > 3. Read the personalization note near the top and adjust the "why" —
 >    it's written to be true in spirit, but you know your actual reason
 >    for building this better than I do.
@@ -48,7 +48,7 @@ skeptical of whether it could produce something *actually* solid rather
 than a demo. It's a genuinely mixed answer, and I think that's the
 interesting part.
 
-**What it is:** [PLAYTAPE](<REPO_URL>) — a browser-based multitrack
+**What it is:** [PLAYTAPE](https://konbot.github.io/playtape/playtape/) — a browser-based multitrack
 recorder for kids 5–15 (neurotypical and neurodivergent), built around
 Montessori principles. It's the little sibling of **TAPE**, a "real"
 8-track portastudio I built first for myself. Both are single HTML files
@@ -126,9 +126,9 @@ does have. Projects save as a JSON manifest plus a folder of plain WAV
 files — no proprietary format, nothing you can't read without this app
 in ten years.
 
-It's **MIT licensed** and up on GitHub: **<REPO_URL>**. Full manual is
+It's **MIT licensed** and up on GitHub: **https://github.com/Konbot/playtape**. Full manual is
 in `docs/MANUAL.md` if you want the details, or just open
-`playtape/index.html` in Chrome and press the red button.
+https://konbot.github.io/playtape/playtape/ in Chrome and press the red button.
 
 Genuinely curious what this community thinks — both about the product
 and about the vibecoding process that built it. Happy to answer anything.
@@ -149,4 +149,4 @@ writing the code by hand — happy to talk about what that was actually
 like (mixed bag, some real wins, one genuinely nasty bug) in the
 comments.
 
-MIT licensed, open source: **<REPO_URL>**
+MIT licensed, open source: **https://github.com/Konbot/playtape**

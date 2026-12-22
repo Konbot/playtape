@@ -1,5 +1,17 @@
 # TAPE / PLAYTAPE
 
+**[▶ Try it in your browser](https://konbot.github.io/playtape/next/)** — no install, no account. Best in Chrome or Edge on a computer; phone support is new and still being tested.
+
+[![PLAYTAPE Next: one key records an idea, then drums, keys and a mix, and the song files itself as a cassette](docs/media/playtape-demo.gif)](https://konbot.github.io/playtape/next/)
+
+| | What it is | Open it |
+|---|---|---|
+| **PLAYTAPE Next** | Catch an idea before it is gone: open, hit one key, you are recording. Shown above. In progress. | [Live](https://konbot.github.io/playtape/next/) |
+| **PLAYTAPE** | The recorder for kids 5–15 | [Live](https://konbot.github.io/playtape/playtape/) |
+| **TAPE** | The full portastudio | [Live](https://konbot.github.io/playtape/app/) |
+
+Your recordings stay on your device. Nothing is uploaded.
+
 Two multitrack recorders that share one audio engine. **TAPE** is a
 full portastudio for anyone who wants to record ideas fast. **PLAYTAPE** is
 the same machine rebuilt for kids (5–15), Montessori-style, and doubles as
@@ -59,9 +71,24 @@ the Web Audio API.
   detents, and a value arc; keys with actual travel. Designed to feel like
   hardware, not a form.
 
+### PLAYTAPE Next — the rebuild (in progress)
+PLAYTAPE rebuilt for musicians who need to catch an idea fast. Songs name and
+save themselves into a library of cassettes, one Record key covers mic, keys
+and drums, and there are two views: Capture and Mix.
+
+![Building a beat under a recorded take](docs/media/playtape-drums.png)
+
+![The Mix view](docs/media/playtape-mix.png)
+
+The source and manual are on the
+[`rehaul` branch](https://github.com/Konbot/playtape/tree/rehaul/playtape-next);
+`next/` here is the built app.
+
 ## Try it
 
-**Fastest path — no install:** download this repo, then just open
+**Fastest path:** use the live links at the top.
+
+**Offline copy:** download this repo, then just open
 `app/index.html` (TAPE) or `playtape/index.html` (PLAYTAPE) in Chrome or
 Edge. That's it. (Recording works over `file://`, but if Web MIDI or mic
 permissions act up, serve the folder instead: `python -m http.server` from
@@ -100,6 +127,7 @@ Deliberately low-tech, on purpose:
 ```
 app/              TAPE — the full portastudio (single file: index.html)
 playtape/         PLAYTAPE — the kids' edition (single file: index.html)
+next/             PLAYTAPE Next — the built web app (source on the rehaul branch)
 tape_launcher.pyw Local server + app-window launcher for both
 INSTALL.bat        Windows installer (Desktop + Start Menu icons)
 docs/              User manual, quick reference, contributing notes
